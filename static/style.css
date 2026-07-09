@@ -1,0 +1,443 @@
+/* ============================================================
+   MIRROR OS — phosphor console for a two-way mirror
+   Content hugs the corners; the center stays dark so the
+   reflection reads. Designed for a 1920×1080 TV at 1–3 m.
+   ============================================================ */
+
+:root {
+  /* surfaces — near-black, tinted toward warm terracotta */
+  --bg-deep:   oklch(0.10 0.007 50);
+  --line:      oklch(0.34 0.026 50 / 0.45);
+  --line-dim:  oklch(0.30 0.018 50 / 0.25);
+
+  /* ink — warm off-whites */
+  --text:       oklch(0.94 0.010 80);
+  --text-dim:   oklch(0.66 0.024 60);
+  --text-faint: oklch(0.47 0.022 55);
+
+  /* signal colors — Claude terracotta carries the system, warm
+     cream is reserved for the single NEXT countdown, red warns */
+  --ph:      oklch(0.74 0.140 45);
+  --ph-dim:  oklch(0.58 0.100 45);
+  --ph-ink:  oklch(0.19 0.045 45);   /* text on terracotta blocks */
+  --cy:      oklch(0.90 0.050 85);
+  --warn:    oklch(0.66 0.190 25);
+
+  /* type */
+  --f-disp: "Chakra Petch", "Avenir Next Condensed", sans-serif;
+  --f-mono: "Spline Sans Mono", ui-monospace, "Menlo", monospace;
+
+  /* 4pt spacing scale */
+  --sp-2xs: 4px;  --sp-xs: 8px;  --sp-sm: 12px; --sp-md: 16px;
+  --sp-lg: 24px;  --sp-xl: 32px; --sp-2xl: 48px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: var(--f-mono);
+  font-size: 16px;
+  line-height: 1.55;
+  overflow: hidden;
+  cursor: none; /* it's a mirror — no pointer */
+}
+
+code { font-family: inherit; color: var(--text-dim); }
+
+/* subtle CRT scanlines — a darkening layer, costs no reflection */
+.scan {
+  position: fixed; inset: 0; z-index: 5;
+  background: repeating-linear-gradient(0deg,
+    oklch(0 0 0 / 0.055) 0 1px, transparent 1px 4px);
+  pointer-events: none;
+}
+
+/* ---------- frame ------------------------------------------- */
+
+.frame {
+  position: relative; z-index: 1;
+  height: 100vh;
+  display: flex; flex-direction: column;
+  gap: var(--sp-lg);
+  padding: var(--sp-xl) var(--sp-2xl) var(--sp-2xl);
+}
+
+.greeting {
+  font-family: var(--f-disp);
+  font-weight: 500;
+  font-size: clamp(24px, 2vw, 34px);
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+/* four corners, hollow center */
+.mirror {
+  flex: 1; min-height: 0;
+  display: grid;
+  grid-template-columns: auto 1fr clamp(360px, 26vw, 490px);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "time   . agenda"
+    "email  . markets";
+  column-gap: var(--sp-2xl);
+  row-gap: var(--sp-xl);
+}
+
+.corner { min-width: 0; min-height: 0; }
+.c-time    { grid-area: time; }
+.c-agenda  { grid-area: agenda; display: flex; flex-direction: column; }
+.c-email   { grid-area: email;   align-self: end; width: min(380px, 100%); }
+.c-markets { grid-area: markets; align-self: end; justify-self: end; }
+
+/* ---------- shared labels ------------------------------------ */
+
+.panel-tag {
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.26em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.panel-head {
+  display: flex; align-items: baseline; gap: var(--sp-md);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--sp-xs);
+  margin-bottom: var(--sp-sm);
+}
+
+.panel-count {
+  margin-left: auto;
+  font-size: 12px; letter-spacing: 0.16em;
+  color: var(--text-faint);
+}
+
+.feed-mini {
+  font-size: 12px; font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--warn);
+  animation: blink 1.6s steps(2, start) infinite;
+}
+.feed-mini.is-hidden { display: none; }
+
+/* ---------- top left: clock ---------------------------------- */
+
+.clock {
+  display: flex; align-items: baseline;
+  font-family: var(--f-disp);
+  font-variant-numeric: tabular-nums;
+  margin-top: var(--sp-xs);
+}
+.clock-hm {
+  font-size: clamp(56px, 5.8vw, 104px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+}
+.clock-s {
+  font-size: clamp(18px, 1.9vw, 34px);
+  font-weight: 400;
+  color: var(--ph);
+  margin-left: var(--sp-sm);
+}
+
+.date-line {
+  margin-top: var(--sp-md);
+  font-size: clamp(15px, 1.15vw, 21px);
+  letter-spacing: 0.24em;
+  color: var(--text-dim);
+}
+
+/* weather — one quiet line under the time */
+.wx {
+  display: flex; align-items: center; gap: var(--sp-md);
+  margin-top: var(--sp-lg);
+}
+.wx.is-hidden { display: none; }
+.wx-icon { display: flex; color: var(--ph-dim); }
+.wx-icon svg { width: 44px; height: 44px; }
+.wx-main {
+  font-family: var(--f-disp);
+  font-size: clamp(20px, 1.6vw, 28px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.wx-cond {
+  font-family: var(--f-mono);
+  font-size: 13px; font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--text-dim);
+  margin-left: var(--sp-2xs);
+}
+.wx-sub {
+  font-size: 12px; letter-spacing: 0.14em;
+  color: var(--text-faint);
+}
+
+/* day progress band */
+.dayband { margin-top: var(--sp-xl); max-width: 380px; }
+.dayband-track {
+  position: relative; height: 4px;
+  background: oklch(0.28 0.018 50 / 0.5);
+}
+.dayband-fill {
+  position: absolute; inset: 0 auto 0 0; width: 0%;
+  background: var(--ph-dim);
+  transition: width 1s linear;
+}
+.dayband-cursor {
+  position: absolute; top: -4px; bottom: -4px; left: 0%;
+  width: 2px; background: var(--ph);
+  transition: left 1s linear;
+}
+.dayband-meta {
+  display: flex; justify-content: space-between;
+  margin-top: var(--sp-xs);
+  font-size: 11px; letter-spacing: 0.18em;
+  color: var(--text-faint);
+}
+.dayband-meta span:nth-child(2) { color: var(--text-dim); }
+
+/* ---------- bottom left: email placeholder --------------------- */
+
+.module-empty {
+  display: flex; flex-direction: column;
+  gap: var(--sp-2xs);
+  padding-top: var(--sp-xs);
+}
+.module-glyph { font-size: 26px; color: var(--text-faint); line-height: 1; }
+.module-msg {
+  font-size: 13px; font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--text-dim);
+  margin-top: var(--sp-xs);
+}
+.module-sub { font-size: 12px; color: var(--text-faint); letter-spacing: 0.04em; }
+.module-empty.is-hidden { display: none; }
+
+.mail-rows { list-style: none; }
+.mail-rows.is-hidden { display: none; }
+.mail-rows li {
+  padding: var(--sp-sm) 0;
+  border-bottom: 1px solid var(--line-dim);
+}
+.mail-rows li:last-child { border-bottom: none; }
+.mail-from {
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--ph-dim);
+  text-transform: uppercase;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mail-subj {
+  font-size: 15px;
+  color: var(--text);
+  margin-top: 2px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ---------- top right: agenda --------------------------------- */
+
+.agenda {
+  list-style: none;
+  overflow: hidden; min-height: 0; /* no scrolling on a mirror — overflow shows "+N MORE" */
+}
+
+.agenda-more {
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--text-faint);
+  padding-top: var(--sp-xs);
+  border-top: 1px solid var(--line-dim);
+}
+.agenda-more.is-hidden { display: none; }
+
+.agenda-day {
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.26em;
+  color: var(--text-faint);
+  padding: var(--sp-lg) 0 var(--sp-xs);
+}
+.agenda-day:first-child { padding-top: var(--sp-2xs); }
+
+.agenda-item {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  align-items: baseline;
+  gap: var(--sp-md);
+  padding: var(--sp-sm) var(--sp-xs);
+  border-bottom: 1px solid var(--line-dim);
+  opacity: 0;
+  animation: rise 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+/* --fade dims events by how far away they are (set per row in JS) */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: var(--fade, 1); transform: none; }
+}
+
+.agenda-time {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(15px, 1.05vw, 19px);
+  font-weight: 600;
+  color: var(--ph);
+}
+.agenda-title {
+  font-family: var(--f-disp);
+  font-size: clamp(17px, 1.3vw, 23px);
+  font-weight: 500;
+  color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.agenda-eta {
+  font-size: 12px; letter-spacing: 0.14em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+/* elapsed */
+.agenda-item.is-past { opacity: var(--fade, 1); }
+.agenda-item.is-past .agenda-time,
+.agenda-item.is-past .agenda-title { color: var(--text-faint); }
+.agenda-item.is-past .agenda-title { text-decoration: line-through; text-decoration-color: var(--line); }
+
+/* happening now */
+.agenda-item.is-now .agenda-time { color: var(--ph); }
+.agenda-item.is-now .agenda-eta  { color: var(--ph); font-weight: 700; }
+.agenda-item.is-now .agenda-eta::before {
+  content: "●"; margin-right: 6px;
+  animation: blink 1.6s steps(2, start) infinite;
+}
+@keyframes blink { to { visibility: hidden; } }
+
+/* the NEXT event — inverted phosphor block, the one loud element */
+.agenda-item.is-next {
+  background: var(--ph);
+  border-bottom-color: var(--ph);
+  margin: var(--sp-2xs) calc(-1 * var(--sp-xs));
+  padding-left: var(--sp-md);
+  padding-right: var(--sp-md);
+}
+.agenda-item.is-next .agenda-time,
+.agenda-item.is-next .agenda-title,
+.agenda-item.is-next .agenda-eta { color: var(--ph-ink); }
+.agenda-item.is-next .agenda-eta { font-weight: 700; }
+
+/* agenda states */
+.agenda-state {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: var(--sp-xs);
+  padding: var(--sp-2xl) 0;
+  text-align: center;
+  letter-spacing: 0.2em; font-size: 14px;
+  color: var(--text-dim);
+}
+.agenda-state.is-hidden { display: none; }
+.state-glyph { font-size: 34px; color: var(--ph-dim); letter-spacing: 0; }
+.state-warn  { color: var(--warn); }
+.state-sub   {
+  letter-spacing: 0.06em; font-size: 13px;
+  color: var(--text-faint); line-height: 1.7;
+}
+
+/* ---------- bottom right: markets mini ------------------------ */
+
+.c-markets { width: clamp(260px, 20vw, 340px); }
+
+.chartframe {
+  height: 110px;
+  display: grid; grid-template-columns: 18px 1fr;
+  gap: var(--sp-xs);
+}
+.chartframe-y {
+  display: flex; flex-direction: column; justify-content: space-between;
+  font-size: 10px; color: var(--text-faint); text-align: center;
+}
+.chartframe-plot {
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background:
+    repeating-linear-gradient(0deg,  var(--line-dim) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, var(--line-dim) 0 1px, transparent 1px 40px);
+  display: flex; align-items: center; justify-content: center;
+}
+.chartframe-msg {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--text-faint);
+}
+.chartframe.is-hidden { display: none; }
+
+/* live market widget */
+.mkt.is-hidden { display: none; }
+
+.mkt-sparkbox {
+  position: relative;
+  border-bottom: 1px solid var(--line-dim);
+  padding: 18px 0 var(--sp-xs); /* top gap keeps the label off the candles */
+}
+.mkt-spark { display: block; width: 100%; height: 56px; }
+.mkt-spark line {
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.mkt-spark .cndl-up { fill: var(--cy);  stroke: var(--cy); }
+.mkt-spark .cndl-dn { fill: var(--ph); stroke: var(--ph); }
+.mkt-spark-label {
+  position: absolute; top: 0; right: 0;
+  font-size: 10px; letter-spacing: 0.18em;
+  color: var(--text-faint);
+}
+
+.mkt-rows { list-style: none; margin-top: var(--sp-sm); }
+.mkt-rows li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--sp-md);
+  align-items: baseline;
+  padding: var(--sp-2xs) 0;
+  font-variant-numeric: tabular-nums;
+}
+.mkt-sym   { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: var(--text-dim); }
+.mkt-price { font-size: 14px; font-weight: 600; color: var(--text); }
+.mkt-chg   { font-size: 12px; letter-spacing: 0.06em; color: var(--text-faint); min-width: 72px; text-align: right; }
+.mkt-chg.is-up   { color: var(--cy); }
+.mkt-chg.is-down { color: var(--warn); }
+
+/* ---------- responsive ---------------------------------------- */
+
+@media (max-width: 1100px) {
+  body { overflow: auto; }
+  .frame { height: auto; min-height: 100vh; padding: var(--sp-lg); }
+  .mirror {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    grid-template-areas: "time" "agenda" "email" "markets";
+    row-gap: var(--sp-2xl);
+  }
+  .c-markets { justify-self: start; }
+}
+
+/* short viewports (small laptop windows): tighten the corners */
+@media (max-height: 760px) and (min-width: 1101px) {
+  .frame { padding: var(--sp-lg) var(--sp-xl); gap: var(--sp-sm); }
+  .clock-hm { font-size: clamp(48px, 6vh + 2.4vw, 88px); }
+  .clock-s { font-size: 18px; }
+  .date-line { margin-top: var(--sp-xs); font-size: 14px; }
+  .dayband { margin-top: var(--sp-md); }
+  .agenda-title { font-size: 19px; }
+  .agenda-time { font-size: 16px; }
+  .chartframe { height: 84px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agenda-item, .agenda-eta::before, .feed-mini { animation: none !important; }
+  .agenda-item { opacity: var(--fade, 1); }
+}

@@ -1,74 +1,60 @@
-# What i did.
+# MagicMirror²
 
-**Deterministic first, LLM second.**
+<p style="text-align: center">
+  <a href="https://choosealicense.com/licenses/mit">
+  <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License">
+ </a>
+ <img src="https://img.shields.io/github/actions/workflow/status/magicmirrororg/magicmirror/automated-tests.yaml" alt="GitHub Actions">
+ <img src="https://img.shields.io/github/check-runs/magicmirrororg/magicmirror/master" alt="Build Status">
+ <a href="https://github.com/MagicMirrorOrg/MagicMirror">
+  <img src="https://img.shields.io/github/stars/magicmirrororg/magicmirror?style=social" alt="GitHub Stars">
+ </a>
+</p>
 
- Reasons:
+**MagicMirror²** is an open source modular smart mirror platform. With a growing list of installable modules, the **MagicMirror²** allows you to convert your hallway or bathroom mirror into your personal assistant. **MagicMirror²** is built by the creator of [the original MagicMirror](https://michaelteeuw.nl/tagged/magicmirror) with the incredible help of a [growing community of contributors](https://github.com/MagicMirrorOrg/MagicMirror/graphs/contributors).
 
-1. **The numbers must be reproducible.** `pdfplumber` + regex extract the contract prices and compute variances. Same input --> same output, every run. The JSON list of discrepancies is what a downstream system would act on, so it can't drift between calls or invent a price the contract doesn't contain. (NO hallucintaions = more reliable)
-2. **The reasoning should be readable.** An LLM reads the raw contract, the invoice, and the script's JSON output, then writes a per-line verdict (`agree` / `disagree` / `uncertain`) with citations and an anomalies list. This catches cases the regex might miss (unusual footnote phrasing, new layouts) and explains *why* each line passed or failed.
+MagicMirror² focuses on a modular plugin system and uses [Electron](https://www.electronjs.org/) as an application wrapper. So no more web server or browser installs necessary!
 
-The LLM checks that the numbers in the JSON are faithful to what the contract and the invoice actually say. (recieves all the text unfiltered)
+![Animated demonstration of MagicMirror²](https://magicmirror.builders/img/demo.gif)
 
-## What I would do with more time:
+## Documentation
 
-  A true cross-check would be a two-pass design:
+For the full documentation including **[installation instructions](https://docs.magicmirror.builders/getting-started/installation.html)**, please visit our dedicated documentation website: [https://docs.magicmirror.builders](https://docs.magicmirror.builders).
 
-1. Pass A: Independent LLM extraction. Give the LLM only the contract text and ask it to extract every {item_code, price, source_clause} it sees, with no script output visible.
-2. Pass B: Diff. Compare the LLM's price list against the regex's price list line-by-line. Matches confirm each other; mismatches are the only rows a human needs to review.
+## Links
 
-## Setup
+- Website: [https://magicmirror.builders](https://magicmirror.builders)
+- Documentation: [https://docs.magicmirror.builders](https://docs.magicmirror.builders)
+- Forum: [https://forum.magicmirror.builders](https://forum.magicmirror.builders)
+  - Technical discussions: <https://forum.magicmirror.builders/category/11/core-system>
+- Discord: [https://discord.gg/J5BAtvx](https://discord.gg/J5BAtvx)
+- Blog: [https://michaelteeuw.nl/tagged/magicmirror](https://michaelteeuw.nl/tagged/magicmirror)
+- Donations: [https://magicmirror.builders/#donate](https://magicmirror.builders/#donate)
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
+## Contributing Guidelines
 
-Create a `.env` (gitignored) with your Groq credentials:
+Contributions of all kinds are welcome, not only in the form of code but also with regards to
 
-```
-GROQ_API_KEY=gsk_...
-GROQ_MODEL=llama-3.3-70b-versatile
-GROQ_BASE_URL=https://api.groq.com/openai/v1
-```
+- bug reports
+- documentation
+- translations
 
-`GROQ_MODEL` and `GROQ_BASE_URL` are optional.
+For the full contribution guidelines, check out: [https://docs.magicmirror.builders/about/contributing.html](https://docs.magicmirror.builders/about/contributing.html)
 
-## Usage
+## Enjoying MagicMirror? Consider a donation!
 
-```bash
-python quantize_check.py contract.pdf invoice.csv          # with LLM verification
-python quantize_check.py --no-llm contract.pdf invoice.csv # deterministic only
-```
+MagicMirror² is Open Source and free. That doesn't mean we don't need any money.
 
-Example:
+Please consider a donation to help us cover the ongoing costs like webservers and email services.
+If we receive enough donations we might even be able to free up some working hours and spend some extra time improving the MagicMirror² core.
 
-```bash
-python quantize_check.py samples/supplier_contract_FreshCo.pdf samples/invoice_INV-2025-03847.csv
-```
+To donate, please follow [this](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=G5D8E9MR5DTD2&source=url) link.
 
-JSON results + LLM verification → **stdout**. Summary + per-line report → **stderr**.
-
-## Output statuses
-
-
-| Status              | Meaning                                              |
-| ------------------- | ---------------------------------------------------- |
-| `pass`              | Invoice within 0.5% of contract                      |
-| `fail`              | Invoice exceeds contract by more than 0.5%           |
-| `no_contract_match` | Item on invoice but not in contract                  |
-| `review`            | Invoice predates a renegotiated price effective date |
-
-
-## Project layout
-
-```
-quantize/
-├── quantize_check.py
-├── requirements.txt
-├── samples/
-│   ├── supplier_contract_FreshCo.pdf
-│   └── invoice_INV-2025-03847.csv
-└── README.md
-```
-
+<p style="text-align: center">
+  <a href="https://forum.magicmirror.builders/topic/728/magicmirror-is-voted-number-1-in-the-magpi-top-50">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://magicmirror.builders/img/magpi-best-watermark.png">
+      <img src="https://magicmirror.builders/img/magpi-best-watermark-custom.png" width="150" alt="MagPi Top 50">
+    </picture>
+  </a>
+</p>

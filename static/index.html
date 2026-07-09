@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MIRROR OS</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230a0f0c'/><rect x='3' y='3' width='10' height='10' fill='none' stroke='%23d97757'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="scan" aria-hidden="true"></div>
+
+  <div class="frame">
+
+    <h1 class="greeting">Hello, Tosin</h1>
+
+    <main class="mirror">
+
+      <!-- ============ TOP LEFT · TIME ============ -->
+      <section class="corner c-time" aria-label="Time">
+        <p class="panel-tag">LOCAL TIME</p>
+        <div class="clock">
+          <span class="clock-hm" id="clock-hm">--:--</span><span class="clock-s" id="clock-s">--</span>
+        </div>
+        <p class="date-line" id="date-line">—</p>
+
+        <div class="wx is-hidden" id="wx">
+          <span class="wx-icon" id="wx-icon" aria-hidden="true"></span>
+          <div class="wx-text">
+            <p class="wx-main"><span id="wx-temp">--°</span> <span class="wx-cond" id="wx-cond"></span></p>
+            <p class="wx-sub" id="wx-sub"></p>
+          </div>
+        </div>
+
+        <div class="dayband">
+          <div class="dayband-track"><div class="dayband-fill" id="dayband-fill"></div><div class="dayband-cursor" id="dayband-cursor"></div></div>
+          <div class="dayband-meta"><span>00:00</span><span id="dayband-pct">DAY —%</span><span>24:00</span></div>
+        </div>
+      </section>
+
+      <!-- ============ TOP RIGHT · AGENDA ============ -->
+      <section class="corner c-agenda" aria-label="Agenda">
+        <div class="panel-head">
+          <p class="panel-tag">SCHEDULE · <span id="agenda-scope">TODAY</span></p>
+          <p class="panel-count" id="agenda-count"></p>
+          <p class="feed-mini is-hidden" id="feed-mini">● NO LINK</p>
+        </div>
+
+        <div class="agenda-state" id="agenda-loading">
+          <p class="state-glyph">▚▞</p>
+          <p>QUERYING CALENDAR FEED…</p>
+        </div>
+
+        <div class="agenda-state is-hidden" id="agenda-error">
+          <p class="state-glyph state-warn">▲</p>
+          <p>FEED UNREACHABLE</p>
+          <p class="state-sub">Is <code>gcal_events.py</code> running on :5000?<br/>Retrying automatically.</p>
+        </div>
+
+        <div class="agenda-state is-hidden" id="agenda-empty">
+          <p class="state-glyph">◇</p>
+          <p>NO SCHEDULED EVENTS</p>
+          <p class="state-sub">Clear runway. The day is yours.</p>
+        </div>
+
+        <ol class="agenda" id="agenda"></ol>
+        <p class="agenda-more is-hidden" id="agenda-more"></p>
+      </section>
+
+      <!-- ============ BOTTOM LEFT · EMAIL ============ -->
+      <section class="corner c-email" aria-label="Email">
+        <div class="panel-head">
+          <p class="panel-tag">COMMS · EMAIL</p>
+          <p class="panel-count" id="mail-stat">LINKING</p>
+        </div>
+        <div class="module-empty" id="mail-empty">
+          <p class="module-glyph">▤</p>
+          <p class="module-msg" id="mail-empty-msg">Connecting to inbox…</p>
+          <p class="module-sub" id="mail-empty-sub">Waiting for the Gmail feed</p>
+        </div>
+        <ul class="mail-rows is-hidden" id="mail-rows"></ul>
+      </section>
+
+      <!-- ============ BOTTOM RIGHT · MARKETS (mini) ============ -->
+      <section class="corner c-markets" aria-label="Markets">
+        <div class="panel-head">
+          <p class="panel-tag">MARKETS</p>
+          <p class="panel-count" id="mkt-stat">NO FEED</p>
+        </div>
+
+        <div class="chartframe" id="mkt-empty" aria-hidden="true">
+          <div class="chartframe-y"><span>▲</span><span>—</span><span>▼</span></div>
+          <div class="chartframe-plot">
+            <p class="chartframe-msg">AWAITING DATA FEED</p>
+          </div>
+        </div>
+
+        <div class="mkt is-hidden" id="mkt">
+          <div class="mkt-sparkbox">
+            <svg class="mkt-spark" id="mkt-spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <p class="mkt-spark-label" id="mkt-spark-label"></p>
+          </div>
+          <ul class="mkt-rows" id="mkt-rows"></ul>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
