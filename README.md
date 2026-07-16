@@ -10,9 +10,11 @@ A terminal-style smart mirror dashboard: fullscreen clock, weather, Google Calen
 
 ## Setup
 
-1. Install dependencies:
+1. Clone the repo and install dependencies:
 
    ```sh
+   git clone https://github.com/Tosin-A/magic-mirror.git
+   cd magic-mirror
    pip3 install flask requests google-api-python-client google-auth-oauthlib
    npm install
    ```
@@ -21,9 +23,11 @@ A terminal-style smart mirror dashboard: fullscreen clock, weather, Google Calen
 
 3. Create a `.env` with your OANDA keys (git-ignored):
 
-   ```
-   OANDA_API_TOKEN=...
-   OANDA_ACCOUNT_ID=...
+   ```sh
+   cat > .env <<'EOF'
+   OANDA_API_TOKEN=your-token
+   OANDA_ACCOUNT_ID=your-account-id
+   EOF
    ```
 
 ## Run
